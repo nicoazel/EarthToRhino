@@ -112,12 +112,20 @@ namespace EarthToRhino.Components
                 return;
             }
 
-
             TileClusterDTO rootCluster = tileHandler.GetTileCluster(RoutesController.Root);
 
-            tileHandler.UnpackTileRecursive(rootCluster.Root, 0);
+            Point3d viewerPosition = ignoreBoundary ? new Point3d(0, 0, 0) : CoordinateCache.GetCachedECEFPoint(boundary.Center);
 
-            tileHandler.DownloadAllChildren();
+            tileHandler.UnpackTileRecursive(rootCluster.Root, 0, viewerPosition);
+
+            if (!ignoreBoundary && levelOfDetail > 3)
+            {
+                var progressiveFiles = tileHandler.LoadTilesProgressivelyAsync(viewerPosition, 16.0).Result;
+            }
+            else
+            {
+                tileHandler.DownloadAllChildren();
+            }
 
             List<BoundingVolumeDTO> bboxes = tileHandler.GetAllBoundingVolumes();
 
